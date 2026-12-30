@@ -25,6 +25,7 @@ on:
       - 'eb_c3-store/src/Cargo.*'
       - 'eb_c3-store/src/crates/**'
       - 'eb_c3-store/app/**'
+      - 'eb_c3-store/test/**'
       - '.github/workflows/c3-store.yml'
   workflow_dispatch:
 
@@ -165,9 +166,36 @@ jobs:
           name: c3-store-app-linux
           path: out-app/
           retention-days: 14
+  ui:
+    # #2150: the tray on a headless runner: state, menu, clicks and notifications, read over D-Bus from the built app.
+    needs: app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: c3-store-app-linux
+          path: out-app
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb dbus imagemagick python3-dbus python3-gi python3-pil ./out-app/*.deb
+      - name: tray state, menu and notifications
+        run: |
+          mkdir -p ui-out
+          chmod +x out-app/c3-store-app-linux-amd64
+          xvfb-run -a -s '-screen 0 1400x900x24' dbus-run-session -- /usr/bin/python3 eb_c3-store/test/tray_ui_test.py out-app/c3-store-app-linux-amd64 ui-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-store-ui
+          path: ui-out/
+          retention-days: 14
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build, mutants, app]
+    needs: [build, mutants, app, ui]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
