@@ -18,16 +18,8 @@ name: readme-check
 on:
   push:
     branches: [main]
-    paths:
-      - 'README.md'
-      - '_dotfiles/readme/**'
-      - '.github/workflows/readme-check.yml'
   pull_request:
     branches: [main]
-    paths:
-      - 'README.md'
-      - '_dotfiles/readme/**'
-      - '.github/workflows/readme-check.yml'
   workflow_dispatch:
 
 permissions:
@@ -50,3 +42,29 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: README.md equals the render of _dotfiles/readme/
         run: sh _dotfiles/readme/render-readme.sh --check
+
+  # #2513 the public stack repo holds no secret, encrypted or not: they live in the private
+  # cloud-me-pvt-vault. Every push runs it (no paths filter); the selftest plants each mutant first.
+  no-secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gitleaks (pinned, checksum-verified)
+        run: |
+          set -eu
+          tgz="$RUNNER_TEMP/gitleaks.tgz"
+          python3 1_cicd/src/scripts/lint/cloud_ci_fetch.py "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o "$tgz"
+          echo "${GITLEAKS_SHA256}  $tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin" && tar -xzf "$tgz" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: The guard can fail (mutants)
+        run: python3 1_cicd/src/scripts/lint/stack-no-secrets-guard.py selftest
+
+      - name: No secret file, ciphertext or key in the tree
+        run: python3 1_cicd/src/scripts/lint/stack-no-secrets-guard.py guard --root .
