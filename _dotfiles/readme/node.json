@@ -1,14 +1,14 @@
 {
   "schema": "readme-node/v1",
   "generated_by": "_git-repos-master 0_registry/readme-render.js nodeData() from projects-repos.json; DO NOT EDIT (node 0_registry/repos-sot.js sync-readmes)",
-  "name": "cloudy-u-desktop",
-  "label": "cloudy-u-desktop",
+  "name": "cloud-me-pub-stack",
+  "label": "cloud-me-pub-stack",
   "code": "1.1.3.2.1",
   "kind": "repo",
   "variant": "repo",
   "description": "penguins does have wings, but those are divers and swimmers!",
   "visibility": "public",
-  "url": "https://github.com/diegonmarcos/cloudy-u-desktop",
+  "url": "https://github.com/diegonmarcos/cloud-me-pub-stack",
   "developer": "Leaf.y",
   "farm": "1.1.Cloudy",
   "breadcrumb": [
