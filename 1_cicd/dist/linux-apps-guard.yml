@@ -1,0 +1,36 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║   GENERATED FILE — DO NOT EDIT                                   ║
+# ║                                                                  ║
+# ║   Source : 1_cicd/src/cicd/linux-apps-guard.yml
+# ║   Engine : 1_cicd/src/scripts/unix-ship-repo-workflow-engine.sh
+# ║   Rebuild: ./9_others/build.sh
+# ║                                                                  ║
+# ║   Manual edits will be overwritten on next build.                ║
+# ║                                                                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+name: linux-apps-guard
+# #2512: Linux app source, builds and releases live in cloudy-u-linux. Every push runs it (no paths filter);
+# the selftest plants each mutant first.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: The guard goes red on each mutant
+        run: python3 1_cicd/src/scripts/lint/linux-apps-guard.py selftest
+      - name: No Linux app tree, build or release job in this repo
+        run: python3 1_cicd/src/scripts/lint/linux-apps-guard.py guard --root .

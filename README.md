@@ -30,6 +30,12 @@
 
 ---
 
+## What this repo holds
+
+This is the **machine configuration** repo: Nix home-manager, Terraform, host infrastructure, containers, sops and the recovery scripts.
+
+Linux app source, builds and releases live in [cloudy-u-linux](https://github.com/diegonmarcos/cloudy-u-linux) (#2512): c3-store and c3-stored, the Cloud-SuperApp APKs, cloud-terminal, my-konsole, the browsers, my-ai and octocode. Release assets already published here stay. `1_cicd/src/scripts/lint/linux-apps-guard.py` (workflow `linux-apps-guard`) fails when an app tree, an app build or a release job comes back.
+
 ## Table of Contents
 
 ### A) Documentation Overview
